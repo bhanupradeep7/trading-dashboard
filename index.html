@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NSE Swing Trading Dashboard</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="topbar-left">
+        <div class="brand">
+          <div class="brand-mark" aria-hidden="true"></div>
+          <div>
+            <h1 class="brand-title">NSE Swing Trading Desk</h1>
+            <p class="brand-subtitle">Ticker-Agnostic 2–5% / 15-Day ML Portfolio &amp; Signal Monitor</p>
+          </div>
+        </div>
+        <span id="execModeBadge" class="mode-pill mode-paper">PAPER MODE</span>
+      </div>
+
+      <div class="topbar-right">
+        <div class="sync-meta">
+          <span class="meta-label">Generated</span>
+          <span id="generatedAt" class="meta-value">—</span>
+        </div>
+        <button id="refreshBtn" type="button" class="btn btn-secondary" title="Rebuild or inspect refresh command">
+          Refresh
+        </button>
+      </div>
+    </header>
+
+    <nav id="ledgerSwitcher" class="portfolio-tabs" role="tablist" aria-label="Paper vs Actual Trading Tabs"></nav>
+
+    <div id="statusBanner" class="banner hidden" role="status"></div>
+
+    <section id="balanceStrip" class="balance-shell" aria-label="Portfolio Balance Sheet"></section>
+
+    <section id="kpiStrip" class="kpi-grid" aria-label="Trading Performance &amp; Risk Metrics"></section>
+
+    <section class="charts-grid" aria-label="Equity and Risk Charts">
+      <article class="card chart-card chart-wide">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Equity Curve vs. NIFTY 50</h2>
+            <p id="equityChartSubtitle" class="card-subtitle">Portfolio mark-to-market trajectory</p>
+          </div>
+          <label class="toggle-control">
+            <input type="checkbox" id="toggleBenchmark" checked />
+            <span>Overlay NIFTY 50</span>
+          </label>
+        </div>
+        <div id="equityChartWrap" class="chart-stage"></div>
+      </article>
+
+      <div class="charts-side-stack">
+        <article class="card chart-card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Underwater Drawdown</h2>
+              <p id="ddChartSubtitle" class="card-subtitle">Peak-to-trough equity decline</p>
+            </div>
+          </div>
+          <div id="ddChartWrap" class="chart-stage chart-stage-sm"></div>
+        </article>
+
+        <article class="card breakdown-card">
+          <div class="card-header">
+            <h2 class="card-title">Performance Breakdown</h2>
+            <div id="sideBreakdownTabs" class="mini-tabs">
+              <button type="button" class="mini-tab active" data-side-tab="exit_reasons">Exits</button>
+              <button type="button" class="mini-tab" data-side-tab="by_symbol">Symbols</button>
+              <button type="button" class="mini-tab" data-side-tab="monthly_pnl">Monthly</button>
+            </div>
+          </div>
+          <div id="sideBreakdownBody" class="breakdown-list"></div>
+        </article>
+      </div>
+    </section>
+
+    <section class="workspace">
+      <div class="workspace-nav" id="workspaceTabs" role="tablist">
+        <button type="button" class="tab-btn active" data-tab="overview" role="tab">Overview &amp; Open Positions</button>
+        <button type="button" class="tab-btn" data-tab="trades" role="tab">Closed Trades <span id="tabBadgeTrades" class="tab-count">0</span></button>
+        <button type="button" class="tab-btn" data-tab="signals" role="tab">Daily Signals <span id="tabBadgeSignals" class="tab-count">0</span></button>
+        <button type="button" class="tab-btn" data-tab="watchlist" role="tab">Latest Watchlist <span id="tabBadgeWatchlist" class="tab-count">0</span></button>
+        <button type="button" class="tab-btn" data-tab="model" role="tab">Model &amp; CV Report</button>
+        <button type="button" class="tab-btn" data-tab="ranker" role="tab">Ranker &amp; Bakeoff (F&amp;O)</button>
+        <button type="button" class="tab-btn" data-tab="research" role="tab">Red-Signal Research</button>
+        <button type="button" class="tab-btn" data-tab="red_ml_vol_sl" role="tab">Red-ML + Vol</button>
+        <button type="button" class="tab-btn" data-tab="hybrid_model" role="tab">Hybrid Model</button>
+        <button type="button" class="tab-btn" data-tab="hybrid_fy_reset" role="tab">Hybrid FY-Reset (₹10L/FY)</button>
+        <button type="button" class="tab-btn" data-tab="testing_1cr" role="tab">1Cr Dynamic Testing (3 Yr)</button>
+        <button type="button" class="tab-btn" data-tab="yearly_pnl" role="tab">Year-Wise P&amp;L</button>
+        <button type="button" class="tab-btn" data-tab="hybrid_1cr_fy_reset" role="tab">1Cr Hybrid SL FY-Reset</button>
+      </div>
+
+      <div id="tabPanelOverview" class="tab-panel active"></div>
+      <div id="tabPanelTrades" class="tab-panel"></div>
+      <div id="tabPanelSignals" class="tab-panel"></div>
+      <div id="tabPanelWatchlist" class="tab-panel"></div>
+      <div id="tabPanelModel" class="tab-panel"></div>
+      <div id="tabPanelRanker" class="tab-panel"></div>
+      <div id="tabPanelResearch" class="tab-panel"></div>
+      <div id="tabPanelRedMlVolSl" class="tab-panel"></div>
+      <div id="tabPanelHybridModel" class="tab-panel"></div>
+      <div id="tabPanelHybridFyReset" class="tab-panel"></div>
+      <div id="tabPanelTesting1Cr" class="tab-panel"></div>
+      <div id="tabPanelYearlyPnl" class="tab-panel"></div>
+      <div id="tabPanelHybrid1CrFyReset" class="tab-panel"></div>
+    </section>
+  </div>
+
+  <div id="chartTooltip" class="chart-tooltip hidden"></div>
+
+  <script src="./data/dashboard_data.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>
